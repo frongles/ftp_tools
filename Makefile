@@ -1,5 +1,5 @@
 CC = gcc
-CFLAGS = -Wall -g -fsanitize=address -D_POSIX_C_SOURCE=200112L -D_GNU_SOURCE
+CFLAGS = -Wall -g -D_POSIX_C_SOURCE=200112L -D_GNU_SOURCE
 
 SRC_PATH = .
 OBJ_PATH = .

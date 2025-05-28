@@ -7,7 +7,7 @@
 #ifndef LOG_TAG
 #error undefined log tag
 #endif
-int verbose;
+int verbose = 0;
 
 #define LOG(msg, ...) \
     do { \

@@ -6,12 +6,11 @@
 #include <unistd.h>
 #include <assert.h>
 #include "sock_util.h"
-#define LOG_TAG "[sock_util]"
-#include "log.h"
+
 
 
 int connect_to_server(char* host, char* service) {
-	LOG("Connecting to %s on %s", host, service);
+
 	int sockfd, s;
 	struct addrinfo hints, *servinfo, *rp;
 
@@ -26,7 +25,6 @@ int connect_to_server(char* host, char* service) {
 	// Get addrinfo of server. From man page:
 	// The getaddrinfo() function combines the functionality provided by the
 	// gethostbyname(3) and getservbyname(3) functions into a single interface
-	LOG("Getting address info");
 	s = getaddrinfo(host, service, &hints, &servinfo);
 	if (s != 0) {
 		fprintf(stderr, "getaddrinfo: %s\n", gai_strerror(s));
@@ -39,7 +37,6 @@ int connect_to_server(char* host, char* service) {
 		sockfd = socket(rp->ai_family, rp->ai_socktype, rp->ai_protocol);
 		if (sockfd == -1)
 			continue;
-		LOG("Connecting");
 		if (connect(sockfd, rp->ai_addr, rp->ai_addrlen) != -1)
 			break; // success
 
@@ -50,7 +47,6 @@ int connect_to_server(char* host, char* service) {
 		exit(EXIT_FAILURE);
 	}
 	freeaddrinfo(servinfo);
-	LOG("Connected to %s on %s", host, service);
 	return sockfd;
 }
 

@@ -6,12 +6,11 @@
 #include <netdb.h>
 #include <unistd.h>
 
-#define LOG_TAG "[ftp_tools]"
-#include "log.h"
+
 #include "ftp_tools.h"
 
 
-void get_ftp_code_msg(char* response, char code[4], char msg[128]) {
+void get_ftp_code_msg(char* response, char* code, char* msg) {
 
     strncpy(code, response, 3);
     code[3] = '\0';
@@ -27,7 +26,6 @@ void get_pasv_addr_serv(char* response, char* host, char* service) {
     char code[4], msg[128];
     get_ftp_code_msg(response, code, msg);
     if (strcmp(code, "227") != 0) {
-        LOG("Can't get hostname and port Not code 227");
         exit(EXIT_FAILURE);
     }
     host[0] = '\0';

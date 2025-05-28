@@ -1,6 +1,7 @@
 #include <sys/socket.h>
 #include <netdb.h>
 #include <unistd.h>
+#include <stdlib.h>
 
 #define LOG_TAG "[main]"
 #include "log.h"
@@ -41,6 +42,7 @@ int main(void) {
     n = recv(sockfd, buffer, 127, 0);
     buffer[n] = '\0';
     printf("%s\n", buffer);
+    free(buffer);
     close(sockfd);
     /*char host[128];
     char service[128];
