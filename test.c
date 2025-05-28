@@ -36,6 +36,20 @@ int main(void) {
     buffer[n] = '\0';
     printf("%s\n", buffer);
 
+    LOG("SEND: PASV");
+    send(sockfd, "PASV\r\n", 6, 0);
+
+    n = recv(sockfd, buffer, 127, 0);
+    buffer[n] = '\0';
+    char host[64], service[64];
+    get_pasv_addr_serv(buffer, host, service);
+    printf("%s\n", buffer);
+    LOG("host: %s", host);
+    LOG("serv: %s", service);
+
+    int sock2 = connect_to_server(host, service);
+    tcp_to_file(sock2, "filename");
+
     LOG("SEND: QUIT");
     send(sockfd, "QUIT\r\n", 6, 0);
 
