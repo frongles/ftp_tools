@@ -74,6 +74,17 @@ char* read_multiline(int sockfd) {
 	return buffer;
 }
 
+int ftp_send(int sockfd, char* msg) {
+    char* req = strdup(msg);
+    strcat(req, "\r\n");
+    send(sockfd, req, strlen(req), 0);
+    return 0;
+}
 
-
-
+int print_ftp_resp(int sockfd) {
+    char buffer[128];
+    int n = recv(sockfd, buffer, 127, 0);
+    buffer[n] = '\0';
+    printf("%s\n", buffer);
+    return 0;
+}

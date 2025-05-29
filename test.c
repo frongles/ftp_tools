@@ -2,62 +2,59 @@
 #include <netdb.h>
 #include <unistd.h>
 #include <stdlib.h>
+#include <assert.h>
+#include <string.h>
 
 #define LOG_TAG "[main]"
 #include "log.h"
 #include "ftp_tools.h"
 #include "sock_util.h"
 
+int tcp_to_file(int sockfd, char* filename);
+
 int main(void) {
-    verbose = 1;
+
     int sockfd = connect_to_server("ftp.bom.gov.au", "ftp");
 
     char* buffer = read_multiline(sockfd);
     printf("%s\n", buffer);
 
-    send(sockfd, "USER anonymous\r\n", 16, 0);
-    LOG("SEND: USER anonymous");
+    ftp_send(sockfd, "USER anonymous");
+
+    print_ftp_resp(sockfd);
+
+    ftp_send(sockfd, "PASS");
+
+    print_ftp_resp(sockfd);
+
+    ftp_send(sockfd, "CWD anon/gen/fwo");
+
+    print_ftp_resp(sockfd);
+
+    ftp_send(sockfd, "PASV");
 
     int n = recv(sockfd, buffer, 127, 0);
-    buffer[n] = '\0';
-    printf("%s\n", buffer);
-
-    send(sockfd, "PASS\r\n", 6, 0);
-    LOG("SEND: PASS");
-
-    n = recv(sockfd, buffer, 127, 0);
-    buffer[n] = '\0';
-    printf("%s\n", buffer);
-
-    send(sockfd, "CWD anon/gen/fwo\r\n", 18, 0);
-    LOG("SEND: CWD anon/gen/fwo");
-
-    n = recv(sockfd, buffer, 127, 0);
-    buffer[n] = '\0';
-    printf("%s\n", buffer);
-
-    LOG("SEND: PASV");
-    send(sockfd, "PASV\r\n", 6, 0);
-
-    n = recv(sockfd, buffer, 127, 0);
     buffer[n] = '\0';
     char host[64], service[64];
     get_pasv_addr_serv(buffer, host, service);
     printf("%s\n", buffer);
-    LOG("host: %s", host);
-    LOG("serv: %s", service);
 
     int sock2 = connect_to_server(host, service);
+
+    ftp_send(sockfd, "RETR IDV10450.xml");
+
+    print_ftp_resp(sockfd);
+
     tcp_to_file(sock2, "filename");
+    close(sock2);
 
-    LOG("SEND: QUIT");
-    send(sockfd, "QUIT\r\n", 6, 0);
+    ftp_send(sockfd, "QUIT");
 
-    n = recv(sockfd, buffer, 127, 0);
-    buffer[n] = '\0';
-    printf("%s\n", buffer);
+    print_ftp_resp(sockfd);
+
     free(buffer);
     close(sockfd);
+
     /*char host[128];
     char service[128];
     get_pasv_addr_serv(buffer, host, service);
@@ -66,3 +63,18 @@ int main(void) {
     LOG("port: %s", service); */
 }
 
+
+
+int tcp_to_file(int sockfd, char* filename) {
+
+    char temp[TCP_BUFF];
+    int n = 0;
+    
+    FILE* fp = fopen(filename, "w");
+    
+    while((n = recv(sockfd, temp, TCP_BUFF, 0)) > 0) {
+        fwrite(temp, sizeof(char), n, fp);
+    } 
+    fclose(fp);
+    return 0;
+}

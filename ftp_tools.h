@@ -32,4 +32,7 @@ void get_pasv_addr_serv(char* msg, char* host, char* service);
 
 char* read_multiline(int sockfd);
 
+int ftp_send(int sockfd, char* msg);
+
+int print_ftp_resp(int sockfd);
 #endif

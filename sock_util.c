@@ -42,6 +42,7 @@ int connect_to_server(char* host, char* service) {
 
 		close(sockfd);
 	}
+	if (sockfd < 0) exit(EXIT_FAILURE);
 	if (rp == NULL) {
 		fprintf(stderr, "client: failed to connect\n");
 		exit(EXIT_FAILURE);

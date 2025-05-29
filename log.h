@@ -3,16 +3,22 @@
 
 #include <stdio.h>
 
+typedef enum {
+    LOG_DEBUG,
+    LOG_INFO,
+    LOG_WARN,
+    LOG_ERROR
+} log_level_t;
 
-#ifndef LOG_TAG
-#error undefined log tag
-#endif
-int verbose = 0;
+void log_set_level(log_level_t level);
+void log_enable(void);
+void log_disable(void);
 
-#define LOG(msg, ...) \
-    do { \
-        if (verbose) fprintf(stderr, LOG_TAG msg "\n", ##__VA_ARGS__); \
-    } while (0)
+// You use this macro in code for logging
+#define log_msg(level, fmt, ...) \
+    log_log(level, __FILE__, __LINE__, fmt, ##__VA_ARGS__)
 
+// Internal logging function
+void log_log(log_level_t level, const char *file, int line, const char *fmt, ...);
 
-#endif
+#endif // LOG_H

@@ -6,7 +6,7 @@ OBJ_PATH = .
 TARG = test
 
 TARGET_NAME := $(TARG)
-SRC_NAMES := $(TARG) ftp_tools sock_util
+SRC_NAMES := $(TARG) ftp_tools sock_util log
 
 SRC = $(addprefix $(SRC_PATH)/, $(addsuffix .c, $(SRC_NAMES)))
 OBJ = $(addprefix $(OBJ_PATH)/, $(addsuffix .o, $(SRC_NAMES)))
