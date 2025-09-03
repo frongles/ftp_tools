@@ -11,13 +11,17 @@
 #include "sock_util.h"
 
 int tcp_to_file(int sockfd, char* filename);
+void get_temp_from_xml(char* xmlfile, int* high, int* low);
 
 int main(void) {
-
+    log_set_level(LOG_INFO);
     int sockfd = connect_to_server("ftp.bom.gov.au", "ftp");
+    log_msg(LOG_INFO, "Connected to ftp.bom.gov.au");
 
     char* buffer = read_multiline(sockfd);
-    printf("%s\n", buffer);
+    log_msg(LOG_INFO, "Read from server");
+    log_msg(LOG_DEBUG, buffer);
+
 
     ftp_send(sockfd, "USER anonymous");
 
@@ -55,6 +59,11 @@ int main(void) {
     free(buffer);
     close(sockfd);
 
+
+    int high, low;
+    get_temp_from_xml("filename", &high, &low);
+    printf("HIGH: %d, LOW: %d\n", high, low);
+
     /*char host[128];
     char service[128];
     get_pasv_addr_serv(buffer, host, service);
@@ -77,4 +86,33 @@ int tcp_to_file(int sockfd, char* filename) {
     } 
     fclose(fp);
     return 0;
+}
+
+void get_temp_from_xml(char* xmlfile, int* high, int* low) {
+    FILE *fp = fopen(xmlfile, "r");
+
+    char line[1024];
+
+    char* dest = NULL;
+
+    while (dest == NULL && !feof(fp)) {
+        fgets(line, 1024, fp);
+        dest = strstr(line, "air_temperature_minimum");
+    }
+
+    dest = strstr(line, ">");
+    sscanf(dest, ">%d<", low);
+    
+    dest = NULL;
+    while (dest == NULL && !feof(fp)) {
+        fgets(line, 1024, fp);
+        printf("%s", line);
+        dest = strstr(line, "air_temperature_maximum");
+    }
+
+    dest = strstr(line, ">");
+    sscanf(dest, ">%d<", high);
+
+    fclose(fp);
+    
 }
